@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HappyQuest — Tu Aventura de Felicidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sun: #FFD93D;
+    --sky: #6BCB77;
+    --ocean: #4D96FF;
+    --coral: #FF6B6B;
+    --purple: #C77DFF;
+    --cream: #FFF8F0;
+    --dark: #2D2D2D;
+    --card-bg: #FFFFFF;
+    --shadow: 0 8px 32px rgba(0,0,0,0.10);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  #header {
+    background: linear-gradient(135deg, #4D96FF 0%, #6BCB77 100%);
+    padding: 16px 20px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  #header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0; right: 0;
+    height: 40px;
+    background: var(--cream);
+    border-radius: 50% 50% 0 0 / 40px 40px 0 0;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 26px;
+    color: white;
+    text-shadow: 2px 3px 0 rgba(0,0,0,0.15);
+  }
+  .logo span { color: var(--sun); }
+
+  .streak-badge {
+    background: rgba(255,255,255,0.25);
+    border: 2px solid rgba(255,255,255,0.6);
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: white;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Hero XP bar */
+  .hero-xp {
+    margin-top: 20px;
+    text-align: center;
+  }
+  .level-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    color: white;
+    margin-bottom: 4px;
+  }
+  .xp-bar-wrap {
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    height: 18px;
+    overflow: hidden;
+    position: relative;
+  }
+  .xp-bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: var(--sun);
+    transition: width 0.8s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+  .xp-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 8px; right: 8px;
+    height: 5px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 10px;
+  }
+  .xp-label {
+    color: rgba(255,255,255,0.9);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  /* ── NAV TABS ── */
+  #nav {
+    display: flex;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    margin: -20px 16px 0;
+    position: relative;
+    z-index: 10;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 12px 4px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    color: #aaa;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-tab .tab-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+  .nav-tab.active {
+    color: var(--ocean);
+    border-bottom-color: var(--ocean);
+  }
+
+  /* ── MAIN CONTENT ── */
+  #main { padding: 20px 16px 100px; }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    color: var(--dark);
+    margin: 24px 0 12px;
+  }
+
+  /* ── DAILY MISSIONS ── */
+  .mission-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border-left: 5px solid var(--ocean);
+    position: relative;
+    overflow: hidden;
+  }
+  .mission-card:active { transform: scale(0.98); }
+  .mission-card.done {
+    opacity: 0.65;
+    border-left-color: var(--sky);
+  }
+  .mission-card.done::after {
+    content: '✓';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 22px;
+    color: var(--sky);
+    font-weight: 800;
+  }
+  .mission-icon {
+    font-size: 36px;
+    min-width: 44px;
+    text-align: center;
+  }
+  .mission-info { flex: 1; }
+  .mission-name {
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .mission-desc { font-size: 12px; color: #888; line-height: 1.4; }
+  .mission-xp {
+    background: var(--sun);
+    color: var(--dark);
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .mission-card[data-cat="social"] { border-left-color: #FF6B6B; }
+  .mission-card[data-cat="gratitud"] { border-left-color: #FFD93D; }
+  .mission-card[data-cat="cuerpo"] { border-left-color: #6BCB77; }
+  .mission-card[data-cat="mente"] { border-left-color: #C77DFF; }
+  .mission-card[data-cat="altruismo"] { border-left-color: #FF9E40; }
+
+  /* ── MODAL ── */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #modal-overlay.open { display: flex; }
+  #modal {
+    background: var(--card-bg);
+    border-radius: 30px 30px 0 0;
+    padding: 20px 24px 40px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: #ddd;
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-icon { font-size: 56px; text-align: center; margin-bottom: 8px; }
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .modal-subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .modal-content {
+    background: #F8F8FF;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .modal-content h4 {
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--ocean);
+  }
+  .modal-content ul {
+    padding-left: 18px;
+    margin-top: 6px;
+  }
+  .modal-content li { margin-bottom: 6px; }
+
+  /* Timer widget */
+  .timer-widget {
+    background: linear-gradient(135deg, var(--ocean), var(--purple));
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    color: white;
+  }
+  .timer-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 52px;
+    line-height: 1;
+    margin: 8px 0;
+  }
+  .timer-label { font-size: 13px; opacity: 0.85; }
+
+  /* Gratitud input */
+  .gratitud-inputs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .gratitud-input {
+    border: 2px solid #eee;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  .gratitud-input:focus { border-color: var(--ocean); }
+
+  /* Checklist para meditación / ejercicio */
+  .check-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #F8F8FF;
+    border-radius: 14px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .check-item.checked { background: #E8FFE8; }
+  .check-circle {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .check-item.checked .check-circle {
+    background: var(--sky);
+    border-color: var(--sky);
+    color: white;
+  }
+  .check-item-label { font-size: 14px; font-weight: 600; }
+
+  .btn-complete {
+    width: 100%;
+    background: linear-gradient(135deg, #4D96FF, #6BCB77);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 6px 20px rgba(77,150,255,0.4);
+    letter-spacing: 0.5px;
+  }
+  .btn-complete:active { transform: scale(0.97); }
+  .btn-close {
+    width: 100%;
+    background: none;
+    border: 2px solid #eee;
+    border-radius: var(--radius);
+    padding: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 10px;
+    color: #aaa;
+  }
+
+  /* ── PROGRESO TAB ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-icon { font-size: 28px; margin-bottom: 4px; }
+  .stat-value {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    line-height: 1;
+  }
+  .stat-label { font-size: 12px; color: #888; margin-top: 2px; }
+
+  /* Achievements */
+  .achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .achievement {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 12px 8px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+  }
+  .achievement.locked { opacity: 0.4; filter: grayscale(1); }
+  .achievement-icon { font-size: 30px; margin-bottom: 4px; }
+  .achievement-name { font-size: 11px; font-weight: 700; }
+
+  /* Weekly chart */
+  .week-chart {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 80px;
+    margin-top: 12px;
+  }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar {
+    width: 100%;
+    background: linear-gradient(to top, var(--ocean), var(--sky));
+    border-radius: 8px 8px 0 0;
+    transition: height 0.8s cubic-bezier(.34,1.56,.64,1);
+    min-height: 4px;
+  }
+  .bar-day { font-size: 11px; color: #aaa; font-weight: 700; }
+
+  /* ── CIENCIA TAB ── */
+  .science-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--ocean);
+    cursor: pointer;
+  }
+  .science-card:nth-child(2) { border-top-color: var(--coral); }
+  .science-card:nth-child(3) { border-top-color: var(--sky); }
+  .science-card:nth-child(4) { border-top-color: var(--purple); }
+  .science-card:nth-child(5) { border-top-color: var(--sun); }
+  .science-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .science-icon { font-size: 28px; }
+  .science-title { font-family: 'Fredoka One', cursive; font-size: 18px; }
+  .science-body { font-size: 14px; color: #555; line-height: 1.7; }
+  .science-fact {
+    background: #FFF8E1;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #7D6000;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  /* ── CELEBRACIÓN ── */
+  #celebrate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    from { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .level-up-banner {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    background: white;
+    border-radius: 30px;
+    padding: 30px 40px;
+    text-align: center;
+    z-index: 201;
+    pointer-events: none;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes popIn {
+    to { transform: translate(-50%, -50%) scale(1); }
+  }
+  .level-up-banner.show { display: block; }
+  .level-up-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 36px;
+    background: linear-gradient(135deg, var(--ocean), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── TAB PAGES ── */
+  .tab-page { display: none; }
+  .tab-page.active { display: block; }
+
+  /* Floating mood btn */
+  #mood-fab {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--coral), var(--purple));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 8px 24px rgba(199,125,255,0.5);
+    cursor: pointer;
+    z-index: 50;
+    transition: transform 0.2s;
+  }
+  #mood-fab:active { transform: scale(0.9); }
+
+  /* Mood selector */
+  .mood-selector {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+  }
+  .mood-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 14px;
+    transition: background 0.2s;
+    font-size: 11px;
+    font-weight: 700;
+    color: #888;
+    border: 2px solid transparent;
+  }
+  .mood-btn .mood-face { font-size: 30px; }
+  .mood-btn.selected {
+    background: #F0F4FF;
+    border-color: var(--ocean);
+    color: var(--ocean);
+  }
+
+  /* Quote card */
+  .quote-card {
+    background: linear-gradient(135deg, #4D96FF15, #C77DFF15);
+    border: 1.5px solid #C77DFF30;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .quote-text {
+    font-size: 15px;
+    font-style: italic;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .quote-author { font-size: 13px; font-weight: 700; color: var(--ocean); }
+
+  /* Pill category filters */
+  .cat-filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .cat-filters::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    border: 2px solid transparent;
+    background: white;
+    color: #888;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.2s;
+  }
+  .cat-pill.active {
+    background: var(--ocean);
+    color: white;
+    border-color: var(--ocean);
+  }
+
+  /* Empty state */
+  .empty-missions {
+    text-align: center;
+    padding: 40px 20px;
+    color: #aaa;
+  }
+  .empty-missions .empty-icon { font-size: 48px; margin-bottom: 10px; }
+  .empty-missions p { font-size: 15px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="header-top">
+    <div class="logo">Happy<span>Quest</span> 🌟</div>
+    <div class="streak-badge" id="streak-badge">🔥 <span id="streak-count">0</span> días</div>
+  </div>
+  <div class="hero-xp">
+    <div class="level-title" id="level-name">⭐ Aprendiz de la Alegría — Nivel <span id="level-num">1</span></div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-fill" id="xp-bar" style="width:0%"></div>
+    </div>
+    <div class="xp-label" id="xp-label">0 / 100 XP</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <div class="nav-tab active" data-tab="misiones" onclick="switchTab('misiones',this)">
+    <span class="tab-icon">⚔️</span>Misiones
+  </div>
+  <div class="nav-tab" data-tab="progreso" onclick="switchTab('progreso',this)">
+    <span class="tab-icon">📊</span>Progreso
+  </div>
+  <div class="nav-tab" data-tab="logros" onclick="switchTab('logros',this)">
+    <span class="tab-icon">🏆</span>Logros
+  </div>
+  <div class="nav-tab" data-tab="ciencia" onclick="switchTab('ciencia',this)">
+    <span class="tab-icon">🔬</span>Ciencia
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- MISIONES TAB -->
+  <div class="tab-page active" id="tab-misiones">
+    <div class="quote-card" id="daily-quote">
+      <div class="quote-text" id="quote-text">"La felicidad no viene de las circunstancias, sino de lo que hacemos cada día."</div>
+      <div class="quote-author">— Laurie Santos</div>
+    </div>
+
+    <div class="cat-filters">
+      <div class="cat-pill active" onclick="filterCat('all',this)">🌈 Todas</div>
+      <div class="cat-pill" onclick="filterCat('social',this)">❤️ Social</div>
+      <div class="cat-pill" onclick="filterCat('gratitud',this)">🙏 Gratitud</div>
+      <div class="cat-pill" onclick="filterCat('cuerpo',this)">💪 Cuerpo</div>
+      <div class="cat-pill" onclick="filterCat('mente',this)">🧘 Mente</div>
+      <div class="cat-pill" onclick="filterCat('altruismo',this)">🤝 Altruismo</div>
+    </div>
+
+    <div class="section-title">📋 Misiones de Hoy</div>
+    <div id="missions-container"></div>
+    <div class="empty-missions" id="all-done" style="display:none">
+      <div class="empty-icon">🎉</div>
+      <p><strong>¡Todas las misiones completadas!</strong><br>Vuelve mañana para nuevas aventuras.</p>
+    </div>
+  </div>
+
+  <!-- PROGRESO TAB -->
+  <div class="tab-page" id="tab-progreso">
+    <div class="section-title">📊 Tu Semana</div>
+    <div class="week-chart">
+      <div style="font-weight:700; color:#555; font-size:14px;">Misiones completadas</div>
+      <div class="bars" id="week-bars"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-value" id="stat-xp" style="color:var(--ocean)">0</div>
+        <div class="stat-label">XP Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value" id="stat-streak" style="color:var(--coral)">0</div>
+        <div class="stat-label">Racha (días)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="stat-total" style="color:var(--sky)">0</div>
+        <div class="stat-label">Misiones totales</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏅</div>
+        <div class="stat-value" id="stat-level" style="color:var(--purple)">1</div>
+        <div class="stat-label">Nivel actual</div>
+      </div>
+    </div>
+
+    <div class="section-title">😊 Tu Ánimo Esta Semana</div>
+    <div class="week-chart">
+      <div style="font-weight:700; color:#555; font-size:14px;">Registro de humor</div>
+      <div class="bars" id="mood-bars"></div>
+    </div>
+  </div>
+
+  <!-- LOGROS TAB -->
+  <div class="tab-page" id="tab-logros">
+    <div class="section-title">🏆 Tus Logros</div>
+    <div class="achievement-grid" id="achievements-grid"></div>
+  </div>
+
+  <!-- CIENCIA TAB -->
+  <div class="tab-page" id="tab-ciencia">
+    <div class="section-title">🔬 La Ciencia de la Felicidad</div>
+
+    <div class="science-card">
+      <div class="science-header">
+        <div class="science-icon">❤️</div>
+        <div class="science-title">El poder social</div>
+      </div>
+      <div class="science-body">Las personas felices pasan más tiempo con otros y menos solas. La conexión social es una necesidad psicológica básica, tan importante como comer o dormir. Incluso charlar con desconocidos en el autobús mejora el bienestar.</div>
+      <div class="science-fact">⚡ Dato: Hablar con extraños genera más felicidad de la que predecimos — lo hemos estudiado en trenes y cafeterías.</div>
+    </div>
+
+    <div class="science-card">
+      <div class="science-header">
+        <div class="science-icon">🤝</div>
+        <div class="science-title">Dar, no recibir</div>
+      </div>
+      <div class="science-body">Los estudios demuestran que gastar dinero en otros genera más felicidad que gastarlo en uno mismo. El voluntariado y los actos de generosidad activan los mismos circuitos de recompensa que el placer físico.</div>
+      <div class="science-fact">⚡ Experimento: Personas que donan su bonus laboral reportan mayor satisfacción que las que lo gastan en sí mismas.</div>
+    </div>
+
+    <div class="science-card">
+      <div class="science-header">
+        <div class="science-icon">🙏</div>
+        <div class="science-title">La magia de la gratitud</div>
+      </div>
+      <div class="science-body">Escribir 3-5 cosas por las que estás agradecido durante 2 semanas seguidas aumenta significativamente el bienestar. El cerebro tiene tendencia natural al negativismo; la gratitud lo recalibra hacia lo positivo.</div>
+      <div class="science-fact">⚡ Laurie Santos lo lleva practicando desde hace 10 años como ritual nocturno.</div>
+    </div>
+
+    <div class="science-card">
+      <div class="science-header">
+        <div class="science-icon">🏃</div>
+        <div class="science-title">El cuerpo importa</div>
+      </div>
+      <div class="science-body">30 minutos de cardio tienen un efecto en el estado de ánimo equivalente a ciertos antidepresivos. Dormir menos de 7 horas eleva los niveles de cortisol y reduce significativamente la capacidad de sentir emociones positivas.</div>
+      <div class="science-fact">⚡ Solo 10 minutos de caminata al aire libre mejoran el humor en un 20%.</div>
+    </div>
+
+    <div class="science-card">
+      <div class="science-header">
+        <div class="science-icon">🧘</div>
+        <div class="science-title">Vivir el presente</div>
+      </div>
+      <div class="science-body">Pasamos el 47% del tiempo pensando en algo diferente a lo que estamos haciendo. Esta divagación mental se correlaciona con menor felicidad, independientemente de en qué estemos pensando. El mindfulness entrena la mente para quedarse aquí.</div>
+      <div class="science-fact">⚡ Dato: Una mente divagante es una mente infeliz — Harvard, 2010.</div>
+    </div>
+
+    <div class="science-card" style="border-top-color: var(--sky);">
+      <div class="science-header">
+        <div class="science-icon">💰</div>
+        <div class="science-title">El mito del dinero</div>
+      </div>
+      <div class="science-body">A partir de ~40.000€ anuales (cubierta la seguridad básica), más dinero no se traduce en más felicidad emocional. Lo que realmente influye es la calidad de las relaciones, el tiempo libre y el sentido de propósito.</div>
+      <div class="science-fact">⚡ Adaptamos rápidamente a las mejoras materiales — es la llamada "rueda hedónica".</div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- FAB -->
+<div id="mood-fab" onclick="openMoodModal()">😊</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModalIfOutside(event)">
+  <div id="modal">
+    <div class="modal-handle"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- CELEBRATE -->
+<div id="celebrate"></div>
+<div class="level-up-banner" id="level-up-banner">
+  <div style="font-size:60px">🎊</div>
+  <div class="level-up-title">¡SUBISTE DE NIVEL!</div>
+  <div id="level-up-text" style="font-size:16px; color:#888; margin-top:8px;"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════
+
+const MISSIONS = [
+  // SOCIAL
+  {
+    id:'s1', cat:'social', icon:'💌', name:'Mensaje con alma',
+    desc:'Escribe un mensaje sincero a alguien que aprecias', xp:30,
+    content: {
+      title:'Conecta de verdad',
+      guide:`Las investigaciones muestran que los vínculos sociales son el predictor número 1 de la felicidad. Hoy vas a escribir un mensaje auténtico — no un "¿qué tal?" genérico.`,
+      steps:['Elige a alguien: familia, amigo, compañero', 'Diles algo específico que valoras de ellos', 'No esperes respuesta inmediata — el acto ya te beneficia a ti', 'Envía sin miedo 💫'],
+      type:'checklist',
+      items:['He elegido a quién escribir','He escrito algo específico y sincero','He enviado el mensaje']
+    }
+  },
+  {
+    id:'s2', cat:'social', icon:'☕', name:'Charla sin pantallas',
+    desc:'30 minutos de conversación real con alguien', xp:40,
+    content: {
+      title:'Presencia total',
+      guide:`El tiempo de calidad cara a cara libera oxitocina y reduce el cortisol. Sin móvil, sin distracciones — solo dos personas presentes.`,
+      steps:['Propón un café, paseo o llamada de voz', 'Deja el móvil boca abajo o en otro cuarto', 'Haz preguntas abiertas: "¿Qué es lo más bonito que te ha pasado esta semana?"', '¡Disfruta la conexión!'],
+      type:'timer',
+      duration: 1800,
+      timerLabel:'Tiempo de conexión'
+    }
+  },
+  {
+    id:'s3', cat:'social', icon:'👋', name:'Sonrisa a un desconocido',
+    desc:'Habla brevemente con alguien que no conozcas', xp:25,
+    content:{
+      title:'El poder del extraño',
+      guide:`Un experimento en trenes mostró que charlar con desconocidos genera más bienestar del esperado. Tu cerebro subestima el placer de la conexión espontánea.`,
+      steps:['Puedes hacerlo en el super, el ascensor, la calle','Un comentario amable sobre algo concreto funciona muy bien','Sonríe y mantén contacto visual','Observa cómo te sientes después'],
+      type:'checklist',
+      items:['He iniciado una pequeña conversación con alguien','Me he sorprendido positivamente']
+    }
+  },
+
+  // GRATITUD
+  {
+    id:'g1', cat:'gratitud', icon:'📓', name:'Diario de gratitud',
+    desc:'Escribe 3 cosas por las que estás agradecido hoy', xp:35,
+    content:{
+      title:'Rewire tu cerebro',
+      guide:`Laurie Santos lleva 10 años haciendo esto cada noche. La gratitud regular recalibra el sistema nervioso hacia lo positivo y reduce la comparación social.`,
+      steps:['Sé específico — no "mi familia" sino "que mi hija me abrazó hoy"','Varía cada día para que el cerebro siga prestando atención','Puedes hacerlo en voz alta también','2 semanas seguidas cambian el bienestar medible'],
+      type:'gratitud',
+      placeholder: ['¿Qué momento bonito viviste hoy?','¿Quién te ayudó o hizo sonreír?','¿Qué cosa pequeña aprecias más de lo normal?']
+    }
+  },
+  {
+    id:'g2', cat:'gratitud', icon:'✉️', name:'Carta de gratitud',
+    desc:'Escribe una carta de agradecimiento detallada a alguien', xp:50,
+    content:{
+      title:'El ejercicio más poderoso',
+      guide:`Escribir una carta larga de gratitud a alguien importante y luego leérsela en persona tiene el mayor efecto medido en estudios de bienestar. Laurie Santos lo llama "el ejercicio de una semana".`,
+      steps:['Elige a alguien que no hayas agradecido suficientemente','Escribe mínimo un párrafo con detalles específicos','Describe cómo cambió tu vida de forma concreta','Opcional: léesela en persona o por llamada'],
+      type:'checklist',
+      items:['He escrito la carta de gratitud','He sido específico sobre el impacto','He decidido si compartirla']
+    }
+  },
+  {
+    id:'g3', cat:'gratitud', icon:'📸', name:'Foto de lo bonito',
+    desc:'Fotografía algo hermoso o que te alegre hoy', xp:20,
+    content:{
+      title:'Ver con ojos nuevos',
+      guide:`El "savoring" — saborear activamente los momentos buenos — es un multiplicador de la felicidad. Fotografiar algo bonito nos obliga a prestar atención consciente a lo positivo.`,
+      steps:['Busca algo bello en tu día ordinario','Puede ser luz, naturaleza, un plato de comida, una expresión','Tómate un momento para realmente mirarla','Guárdala como recordatorio visual'],
+      type:'checklist',
+      items:['He encontrado algo bello en mi día','He tomado la foto','Me he parado a admirarlo']
+    }
+  },
+
+  // CUERPO
+  {
+    id:'c1', cat:'cuerpo', icon:'🏃', name:'Cardio feliz',
+    desc:'30 minutos de ejercicio cardiovascular', xp:45,
+    content:{
+      title:'El antidepresivo natural',
+      guide:`Media hora de cardio libera BDNF (factor neurotrófico), serotonina y endorfinas. Un estudio mostró que era tan efectivo como medicación antidepresiva para la depresión leve.`,
+      steps:['Caminar rápido, correr, bici, baile — lo que disfrutes','Sal al exterior si es posible — la naturaleza multiplica el efecto','No necesitas ir al gimnasio','Ponle música que te guste'],
+      type:'timer',
+      duration:1800,
+      timerLabel:'Cardio en curso 🔥'
+    }
+  },
+  {
+    id:'c2', cat:'cuerpo', icon:'😴', name:'Ritual de sueño',
+    desc:'Prepara tu noche: sin pantallas 30 min antes', xp:35,
+    content:{
+      title:'Duerme para ser feliz',
+      guide:`Dormir menos de 7 horas reduce la reactividad emocional positiva y aumenta la negativa. El sueño no es opcional — es el cimiento de todo lo demás.`,
+      steps:['Pon el móvil en modo avión 30 minutos antes de dormir','Baja la temperatura de la habitación un poco','Lee, escucha música suave o haz respiraciones lentas','Objetivo: entre 7 y 8 horas'],
+      type:'checklist',
+      items:['He puesto el móvil en modo avión / fuera','He preparado el ambiente para dormir','Estoy en cama a una hora razonable']
+    }
+  },
+  {
+    id:'c3', cat:'cuerpo', icon:'🌿', name:'10 minutos al aire libre',
+    desc:'Sal a caminar sin destino ni móvil', xp:25,
+    content:{
+      title:'Naturaleza = bienestar',
+      guide:`10 minutos caminando al aire libre —especialmente en verde— reducen el cortisol un 20% y mejoran el estado de ánimo. No necesitas más.`,
+      steps:['Sal sin destino concreto','Deja el móvil en casa o en el bolso','Observa: árboles, nubes, colores, olores','Respira profundamente'],
+      type:'timer',
+      duration:600,
+      timerLabel:'Caminata natural 🌿'
+    }
+  },
+
+  // MENTE
+  {
+    id:'m1', cat:'mente', icon:'🧘', name:'Meditación 5 min',
+    desc:'5 minutos de meditación guiada o en silencio', xp:30,
+    content:{
+      title:'Entrena el foco',
+      guide:`El 47% del tiempo nuestra mente está en otro lugar. La meditación es entrenamiento para el músculo de la atención. 5 minutos diarios en 8 semanas cambian la estructura del cerebro.`,
+      steps:['Siéntate cómodo, cierra los ojos','Lleva la atención a tu respiración','Cuando la mente se vaya, vuelve suavemente sin juzgarte','El objetivo no es "mente en blanco" sino notar cuando se va y volver'],
+      type:'timer',
+      duration:300,
+      timerLabel:'Meditación 🧘'
+    }
+  },
+  {
+    id:'m2', cat:'mente', icon:'📵', name:'Ayuno digital',
+    desc:'1 hora sin redes sociales ni noticias', xp:35,
+    content:{
+      title:'Desintoxícate del scroll',
+      guide:`La comparación social en redes activa el mismo sistema de amenaza del cerebro que el peligro físico. El ayuno digital permite que el sistema nervioso se regule.`,
+      steps:['Activa el modo "sin distracciones" o guarda el móvil','Usa esa hora para algo presente: leer, cocinar, hablar','Observa si aparece el impulso de mirar — eso es la adicción','No juzgues, simplemente vuelve a lo que hacías'],
+      type:'timer',
+      duration:3600,
+      timerLabel:'Ayuno digital 📵'
+    }
+  },
+  {
+    id:'m3', cat:'mente', icon:'🎨', name:'Fluir en algo',
+    desc:'30 min haciendo algo que te absorba completamente', xp:40,
+    content:{
+      title:'El estado de flujo',
+      guide:`El "flow" de Csikszentmihalyi es cuando la actividad te absorbe tanto que pierdes la noción del tiempo. Es uno de los estados más felices que existe — y se puede diseñar.`,
+      steps:['Elige algo con justo el nivel de reto adecuado','Música, cocinar, dibujar, hacer puzzle, tocar un instrumento','Desactiva notificaciones','Nota si "desapareces" en la actividad — eso es fluir'],
+      type:'timer',
+      duration:1800,
+      timerLabel:'En flujo 🎨'
+    }
+  },
+
+  // ALTRUISMO
+  {
+    id:'a1', cat:'altruismo', icon:'🎁', name:'Sorprende a alguien',
+    desc:'Haz algo inesperadamente amable por otra persona', xp:45,
+    content:{
+      title:'La paradoja de dar',
+      guide:`Gastar en otros produce más felicidad que gastarse en uno mismo. Los actos de amabilidad aleatorios elevan el bienestar del que los da más que del que los recibe.`,
+      steps:['Puede ser algo pequeño: preparar un café, dejar una nota, traer algo rico','El factor sorpresa lo hace más poderoso','No esperes reconocimiento — el gozo está en el acto','Nota cómo te sientes durante las siguientes horas'],
+      type:'checklist',
+      items:['He identificado a quién y cómo sorprender','He realizado el acto amable','He notado mi estado de ánimo después']
+    }
+  },
+  {
+    id:'a2', cat:'altruismo', icon:'🤲', name:'Voluntariado o ayuda',
+    desc:'Dedica tiempo a ayudar a alguien que lo necesite', xp:60,
+    content:{
+      title:'El mayor ROI emocional',
+      guide:`El voluntariado regular es uno de los factores más consistentes en los estudios de longevidad y felicidad. Ayudar nos recuerda que somos parte de algo más grande.`,
+      steps:['Puede ser informal: ayudar a un vecino mayor, donar ropa, apoyar a un familiar','O formal: una ONG, banco de alimentos, biblioteca','Lo que importa es que el tiempo vaya a otros','Mínimo 30 minutos'],
+      type:'timer',
+      duration:1800,
+      timerLabel:'Tiempo para otros 🤲'
+    }
+  },
+  {
+    id:'a3', cat:'altruismo', icon:'😊', name:'Escucha de verdad',
+    desc:'Escucha activamente a alguien que necesite ser oído', xp:30,
+    content:{
+      title:'Ser escuchado es un regalo',
+      guide:`Una de las mayores necesidades humanas es sentirse comprendido. La escucha activa — sin interrumpir, sin dar soluciones inmediatas — es el mayor regalo que puedes dar.`,
+      steps:['Pregunta: "¿Cómo estás de verdad?"','Deja que hablen sin interrumpir','No ofrezcas soluciones salvo que te las pidan','Refleja lo que escuchas: "Parece que fue difícil para ti"'],
+      type:'checklist',
+      items:['He prestado escucha total a alguien','No he interrumpido ni dado consejos sin pedir','La persona se ha sentido comprendida']
+    }
+  }
+];
+
+const LEVELS = [
+  {min:0, max:99, name:'⭐ Aprendiz de la Alegría'},
+  {min:100, max:249, name:'🌱 Semilla de Bienestar'},
+  {min:250, max:499, name:'☀️ Explorador Luminoso'},
+  {min:500, max:799, name:'🌊 Maestro del Flujo'},
+  {min:800, max:1199, name:'🦋 Transformador Interior'},
+  {min:1200, max:1799, name:'🌟 Guardián de la Alegría'},
+  {min:1800, max:2799, name:'🔮 Sabio del Presente'},
+  {min:2800, max:9999, name:'✨ Iluminado de Laurie Santos'},
+];
+
+const ACHIEVEMENTS = [
+  {id:'first_mission', icon:'🎯', name:'Primera misión', cond: s => s.totalMissions >= 1},
+  {id:'social_5', icon:'❤️', name:'Social x5', cond: s => (s.catCounts.social||0) >= 5},
+  {id:'gratitud_5', icon:'🙏', name:'Gratitud x5', cond: s => (s.catCounts.gratitud||0) >= 5},
+  {id:'cuerpo_5', icon:'💪', name:'Cuerpo x5', cond: s => (s.catCounts.cuerpo||0) >= 5},
+  {id:'mente_5', icon:'🧘', name:'Mente x5', cond: s => (s.catCounts.mente||0) >= 5},
+  {id:'altruismo_5', icon:'🤝', name:'Altruismo x5', cond: s => (s.catCounts.altruismo||0) >= 5},
+  {id:'streak_3', icon:'🔥', name:'3 días seguidos', cond: s => s.streak >= 3},
+  {id:'streak_7', icon:'🌟', name:'Semana completa', cond: s => s.streak >= 7},
+  {id:'streak_30', icon:'🏆', name:'30 días de racha', cond: s => s.streak >= 30},
+  {id:'xp_100', icon:'⚡', name:'100 XP', cond: s => s.xp >= 100},
+  {id:'xp_500', icon:'💥', name:'500 XP', cond: s => s.xp >= 500},
+  {id:'xp_1000', icon:'🌈', name:'1000 XP', cond: s => s.xp >= 1000},
+  {id:'level3', icon:'🦋', name:'Nivel 5', cond: s => s.level >= 5},
+  {id:'all_cats', icon:'🎪', name:'Completo todo', cond: s => Object.keys(s.catCounts||{}).length >= 5},
+  {id:'mood_happy', icon:'😄', name:'Semana feliz', cond: s => (s.moodHistory||[]).filter(m=>m>=4).length >= 5},
+  {id:'total25', icon:'🎖️', name:'25 misiones', cond: s => s.totalMissions >= 25},
+  {id:'total50', icon:'👑', name:'50 misiones', cond: s => s.totalMissions >= 50},
+  {id:'total100', icon:'🌍', name:'100 misiones!', cond: s => s.totalMissions >= 100},
+];
+
+const QUOTES = [
+  {text:'La felicidad no viene de las circunstancias, sino de lo que hacemos cada día.', author:'Laurie Santos'},
+  {text:'Pasamos el 47% del tiempo pensando en algo diferente a lo que hacemos. Una mente divagante es una mente infeliz.', author:'Harvard, 2010'},
+  {text:'Dar a otros genera más felicidad que recibir. La paradoja de la generosidad.', author:'Laurie Santos'},
+  {text:'El ejercicio es uno de los mejores antidepresivos naturales que existen. Y es gratis.', author:'Ciencia del Bienestar'},
+  {text:'La gratitud transforma lo que tenemos en suficiente. Cambia la perspectiva, no la realidad.', author:'Anónimo'},
+  {text:'La conexión social es tan necesaria como el agua. No se negocia.', author:'Laurie Santos'},
+  {text:'El presente es lo único real. Practica estar aquí.', author:'Mindfulness'},
+];
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+
+function loadState() {
+  const raw = localStorage.getItem('hq_state');
+  const defaults = {
+    xp: 0, level: 1, streak: 0, totalMissions: 0,
+    catCounts: {}, moodHistory: [], weekData: [],
+    lastDate: null, doneMissions: [], unlockedAchievements: [],
+    weekMissions: {} // {dateStr: count}
+  };
+  if (!raw) return defaults;
+  try { return {...defaults, ...JSON.parse(raw)}; } catch { return defaults; }
+}
+
+function saveState() { localStorage.setItem('hq_state', JSON.stringify(state)); }
+
+let state = loadState();
+let currentFilter = 'all';
+let timerInterval = null;
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+
+function init() {
+  checkNewDay();
+  updateQuote();
+  renderMissions();
+  renderHeader();
+  renderWeekChart();
+  renderMoodBars();
+  renderStats();
+  renderAchievements();
+}
+
+function checkNewDay() {
+  const today = todayStr();
+  if (state.lastDate !== today) {
+    // New day: reset daily missions but keep streak logic
+    if (state.lastDate) {
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+      const ys = yesterday.toISOString().slice(0,10);
+      if (state.lastDate === ys) {
+        state.streak += 1;
+      } else {
+        state.streak = 0;
+      }
+    }
+    state.doneMissions = [];
+    state.lastDate = today;
+    saveState();
+  }
+}
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function updateQuote() {
+  const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  document.getElementById('quote-text').textContent = `"${q.text}"`;
+  document.querySelector('.quote-author').textContent = `— ${q.author}`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER HEADER
+// ══════════════════════════════════════════════════════════════
+
+function renderHeader() {
+  const lv = getLevelInfo();
+  document.getElementById('level-num').textContent = state.level;
+  document.getElementById('level-name').textContent = lv.name + ' — Nivel ' + state.level;
+  document.getElementById('streak-count').textContent = state.streak;
+  document.getElementById('stat-xp').textContent = state.xp;
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('stat-total').textContent = state.totalMissions;
+  document.getElementById('stat-level').textContent = state.level;
+
+  const pct = getXpPct();
+  document.getElementById('xp-bar').style.width = pct + '%';
+  document.getElementById('xp-label').textContent = `${state.xp} / ${lv.max + 1} XP`;
+}
+
+function getLevelInfo() {
+  return LEVELS.find(l => state.xp >= l.min && state.xp <= l.max) || LEVELS[LEVELS.length-1];
+}
+
+function getXpPct() {
+  const lv = getLevelInfo();
+  const range = lv.max - lv.min + 1;
+  const inLevel = state.xp - lv.min;
+  return Math.min(100, Math.round((inLevel / range) * 100));
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER MISSIONS
+// ══════════════════════════════════════════════════════════════
+
+function renderMissions() {
+  const container = document.getElementById('missions-container');
+  const filtered = currentFilter === 'all' ? MISSIONS : MISSIONS.filter(m => m.cat === currentFilter);
+  container.innerHTML = '';
+
+  let allDone = filtered.length > 0 && filtered.every(m => state.doneMissions.includes(m.id));
+  document.getElementById('all-done').style.display = allDone ? 'block' : 'none';
+
+  filtered.forEach(m => {
+    const done = state.doneMissions.includes(m.id);
+    const card = document.createElement('div');
+    card.className = 'mission-card' + (done ? ' done' : '');
+    card.setAttribute('data-cat', m.cat);
+    card.innerHTML = `
+      <div class="mission-icon">${m.icon}</div>
+      <div class="mission-info">
+        <div class="mission-name">${m.name}</div>
+        <div class="mission-desc">${m.desc}</div>
+      </div>
+      ${done ? '' : `<div class="mission-xp">+${m.xp} XP</div>`}
+    `;
+    if (!done) card.onclick = () => openMission(m);
+    container.appendChild(card);
+  });
+}
+
+function filterCat(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderMissions();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MISSION MODAL
+// ══════════════════════════════════════════════════════════════
+
+function openMission(m) {
+  const body = document.getElementById('modal-body');
+  const c = m.content;
+
+  let inner = `
+    <div class="modal-icon">${m.icon}</div>
+    <div class="modal-title">${c.title}</div>
+    <div class="modal-subtitle">+${m.xp} XP al completar</div>
+    <div class="modal-content">
+      <p>${c.guide}</p>
+      ${c.steps ? `<h4 style="margin-top:12px">Cómo hacerlo:</h4><ul>${c.steps.map(s=>`<li>${s}</li>`).join('')}</ul>` : ''}
+    </div>
+  `;
+
+  if (c.type === 'timer') {
+    let remaining = c.duration;
+    let running = false;
+    inner += `
+      <div class="timer-widget">
+        <div class="timer-label">${c.timerLabel}</div>
+        <div class="timer-display" id="timer-disp">${formatTime(remaining)}</div>
+        <button onclick="toggleTimer()" id="timer-btn" style="background:rgba(255,255,255,0.25);border:2px solid rgba(255,255,255,0.5);color:white;padding:8px 28px;border-radius:20px;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;">▶ Iniciar</button>
+      </div>
+    `;
+    body.innerHTML = inner;
+    // store timer state in closure
+    window._timerMission = {duration: c.duration, missionId: m.id, m};
+    document.getElementById('timer-btn').onclick = () => toggleTimer(m);
+  } else if (c.type === 'gratitud') {
+    inner += `<div class="gratitud-inputs" id="gratitud-inputs">`;
+    c.placeholder.forEach((ph, i) => {
+      inner += `<textarea class="gratitud-input" placeholder="${ph}" rows="2" id="g-inp-${i}"></textarea>`;
+    });
+    inner += `</div>`;
+    body.innerHTML = inner;
+  } else if (c.type === 'checklist') {
+    inner += `<div class="check-list" id="check-list">`;
+    c.items.forEach((item, i) => {
+      inner += `<div class="check-item" id="ci-${i}" onclick="toggleCheck(${i})">
+        <div class="check-circle" id="cc-${i}"></div>
+        <div class="check-item-label">${item}</div>
+      </div>`;
+    });
+    inner += `</div>`;
+    body.innerHTML = inner;
+    window._checkItems = new Array(c.items.length).fill(false);
+    window._checkMission = m;
+  }
+
+  body.innerHTML = inner;
+
+  // Re-bind after setting innerHTML
+  if (c.type === 'timer') {
+    document.getElementById('timer-btn').onclick = () => toggleTimerBtn(m);
+    window._timerState = {remaining: c.duration, running: false, interval: null};
+  } else if (c.type === 'checklist') {
+    window._checkItems = new Array(c.items.length).fill(false);
+    window._checkMission = m;
+    c.items.forEach((item, i) => {
+      document.getElementById('ci-'+i).onclick = () => toggleCheck(i, c.items.length);
+      document.getElementById('cc-'+i).textContent = '';
+    });
+  }
+
+  // Add complete btn
+  const completeBtnId = 'complete-btn-' + m.id;
+  const completeDiv = document.createElement('div');
+  completeDiv.id = 'complete-area';
+  completeDiv.innerHTML = `
+    <button class="btn-complete" id="${completeBtnId}" onclick="completeMission('${m.id}')">
+      ¡Misión Cumplida! 🎉
+    </button>
+    <button class="btn-close" onclick="closeModal()">Cerrar</button>
+  `;
+  
+  document.getElementById('modal-body').insertAdjacentHTML('beforeend', `
+    <button class="btn-complete" onclick="completeMission('${m.id}')">¡Misión Cumplida! 🎉</button>
+    <button class="btn-close" onclick="closeModal()">Cerrar</button>
+  `);
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function toggleTimerBtn(m) {
+  const ts = window._timerState;
+  if (!ts) return;
+  if (ts.running) {
+    clearInterval(ts.interval);
+    ts.running = false;
+    document.getElementById('timer-btn').textContent = '▶ Continuar';
+  } else {
+    ts.running = true;
+    document.getElementById('timer-btn').textContent = '⏸ Pausar';
+    ts.interval = setInterval(() => {
+      ts.remaining--;
+      document.getElementById('timer-disp').textContent = formatTime(ts.remaining);
+      if (ts.remaining <= 0) {
+        clearInterval(ts.interval);
+        ts.running = false;
+        document.getElementById('timer-btn').textContent = '✅ ¡Listo!';
+        vibrate();
+      }
+    }, 1000);
+  }
+}
+
+function formatTime(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function toggleCheck(i, total) {
+  window._checkItems[i] = !window._checkItems[i];
+  const el = document.getElementById('ci-'+i);
+  const cc = document.getElementById('cc-'+i);
+  if (window._checkItems[i]) {
+    el.classList.add('checked');
+    cc.textContent = '✓';
+  } else {
+    el.classList.remove('checked');
+    cc.textContent = '';
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  if (window._timerState && window._timerState.interval) {
+    clearInterval(window._timerState.interval);
+  }
+  document.getElementById('modal-body').innerHTML = '';
+  // remove dynamically added children beyond modal-body
+}
+
+function closeModalIfOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+// ══════════════════════════════════════════════════════════════
+// COMPLETE MISSION
+// ══════════════════════════════════════════════════════════════
+
+function completeMission(missionId) {
+  if (state.doneMissions.includes(missionId)) { closeModal(); return; }
+  const m = MISSIONS.find(x => x.id === missionId);
+  if (!m) { closeModal(); return; }
+
+  const oldLevel = state.level;
+  state.doneMissions.push(missionId);
+  state.xp += m.xp;
+  state.totalMissions += 1;
+  state.catCounts[m.cat] = (state.catCounts[m.cat] || 0) + 1;
+
+  // Week tracking
+  const today = todayStr();
+  state.weekMissions[today] = (state.weekMissions[today] || 0) + 1;
+
+  // Recalculate level
+  const newLvIdx = LEVELS.findIndex(l => state.xp >= l.min && state.xp <= l.max);
+  state.level = (newLvIdx >= 0 ? newLvIdx : LEVELS.length - 1) + 1;
+
+  checkAchievements();
+  saveState();
+  closeModal();
+  renderMissions();
+  renderHeader();
+  renderWeekChart();
+  renderStats();
+  renderAchievements();
+
+  celebrate();
+  if (state.level > oldLevel) levelUp();
+}
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (!state.unlockedAchievements.includes(a.id) && a.cond(state)) {
+      state.unlockedAchievements.push(a.id);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// MOOD
+// ══════════════════════════════════════════════════════════════
+
+function openMoodModal() {
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-icon">😊</div>
+    <div class="modal-title">¿Cómo estás hoy?</div>
+    <div class="modal-subtitle">Registra tu estado de ánimo</div>
+    <div class="mood-selector">
+      ${['😞','😕','😐','🙂','😄'].map((f,i) => `
+        <div class="mood-btn" id="mood-${i+1}" onclick="selectMood(${i+1})">
+          <span class="mood-face">${f}</span>
+          <span>${['Mal','Regular','Normal','Bien','¡Genial!'][i]}</span>
+        </div>
+      `).join('')}
+    </div>
+    <button class="btn-complete" onclick="saveMood()">Guardar ánimo</button>
+    <button class="btn-close" onclick="closeModal()">Cerrar</button>
+  `;
+  window._selectedMood = null;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function selectMood(val) {
+  window._selectedMood = val;
+  for (let i=1; i<=5; i++) document.getElementById('mood-'+i).classList.remove('selected');
+  document.getElementById('mood-'+val).classList.add('selected');
+}
+
+function saveMood() {
+  if (!window._selectedMood) return;
+  state.moodHistory = state.moodHistory || [];
+  state.moodHistory.push(window._selectedMood);
+  if (state.moodHistory.length > 14) state.moodHistory.shift();
+  saveState();
+  renderMoodBars();
+  closeModal();
+}
+
+// ══════════════════════════════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════════════════════════════
+
+function renderWeekChart() {
+  const container = document.getElementById('week-bars');
+  const days = ['L','M','X','J','V','S','D'];
+  const today = new Date();
+  const data = [];
+  for (let i=6; i>=0; i--) {
+    const d = new Date(today); d.setDate(today.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    data.push({ day: days[d.getDay() === 0 ? 6 : d.getDay()-1], count: state.weekMissions[ds] || 0 });
+  }
+  const max = Math.max(...data.map(d=>d.count), 1);
+  container.innerHTML = data.map(d => `
+    <div class="bar-wrap">
+      <div class="bar" style="height:${Math.round((d.count/max)*70)+4}px"></div>
+      <div class="bar-day">${d.day}</div>
+    </div>
+  `).join('');
+}
+
+function renderMoodBars() {
+  const container = document.getElementById('mood-bars');
+  const moods = (state.moodHistory || []).slice(-7);
+  while (moods.length < 7) moods.unshift(0);
+  const colors = ['transparent','#FF6B6B','#FFD93D','#aaa','#6BCB77','#4D96FF'];
+  const days = ['L','M','X','J','V','S','D'];
+  container.innerHTML = moods.map((m,i) => `
+    <div class="bar-wrap">
+      <div class="bar" style="height:${m ? m*14+4 : 4}px; background:${colors[m]||'#eee'}"></div>
+      <div class="bar-day">${m ? ['😞','😕','😐','🙂','😄'][m-1] : '-'}</div>
+    </div>
+  `).join('');
+}
+
+function renderStats() {
+  document.getElementById('stat-xp').textContent = state.xp;
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('stat-total').textContent = state.totalMissions;
+  document.getElementById('stat-level').textContent = state.level;
+}
+
+// ══════════════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ══════════════════════════════════════════════════════════════
+
+function renderAchievements() {
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = state.unlockedAchievements.includes(a.id);
+    return `<div class="achievement${unlocked?'':' locked'}">
+      <div class="achievement-icon">${a.icon}</div>
+      <div class="achievement-name">${a.name}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// CELEBRATIONS
+// ══════════════════════════════════════════════════════════════
+
+function celebrate() {
+  const cel = document.getElementById('celebrate');
+  cel.style.display = 'block';
+  cel.innerHTML = '';
+  const colors = ['#FFD93D','#6BCB77','#4D96FF','#FF6B6B','#C77DFF','#FF9E40'];
+  for (let i=0; i<40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${1.5+Math.random()*1.5}s;
+      animation-delay:${Math.random()*0.5}s;
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+    `;
+    cel.appendChild(c);
+  }
+  setTimeout(() => { cel.style.display='none'; cel.innerHTML=''; }, 3000);
+}
+
+function levelUp() {
+  const lv = getLevelInfo();
+  const banner = document.getElementById('level-up-banner');
+  document.getElementById('level-up-text').textContent = lv.name;
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 3000);
+}
+
+function vibrate() {
+  if (navigator.vibrate) navigator.vibrate([100,50,100]);
+}
+
+// ══════════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════════
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════
+// START
+// ══════════════════════════════════════════════════════════════
+
+init();
+</script>
+</body>
+</html>
